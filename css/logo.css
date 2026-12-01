@@ -1,6 +1,3 @@
-/* Логотип «РНД.SKI»: горный пик со снежной шапкой над волной Дона.
-   Нарисован только средствами CSS, без картинок. */
-
 .logo {
     --logo-dark:  #0f3d6e;
     --logo-green: #2f8f6b;
@@ -23,7 +20,6 @@
     box-shadow: inset 0 0 0 2px var(--logo-dark);
 }
 
-/* Большой пик */
 .logo__peak {
     position: absolute;
     left: 14px;
@@ -35,7 +31,6 @@
     border-bottom: 32px solid var(--logo-dark);
 }
 
-/* Снежная шапка на вершине */
 .logo__peak::after {
     content: "";
     position: absolute;
@@ -48,7 +43,6 @@
     border-bottom: 13px solid #ffffff;
 }
 
-/* Малый зелёный холм слева */
 .logo__hill {
     position: absolute;
     left: 2px;
@@ -60,7 +54,6 @@
     border-bottom: 18px solid var(--logo-green);
 }
 
-/* Волна Дона: ряд дуг сверху и сплошная полоса воды снизу */
 .logo__wave {
     position: absolute;
     left: 0;
