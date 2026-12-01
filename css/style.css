@@ -159,8 +159,83 @@ footer a {
     color: var(--site-white);
 }
 
+/* Сохраняем высоту шапки, когда логотип переходит в fixed-позицию. */
+.header__inner {
+    min-height: 80px;
+}
+
+/* После прокрутки шапки виден только логотип, но не меню. */
+.logo.logo--floating {
+    position: fixed;
+    top: 12px;
+    left: max(16px, calc((100vw - var(--site-width)) / 2 + 16px));
+    z-index: 1000;
+    margin: 0;
+    padding: 6px 10px 6px 6px;
+    border: 1px solid var(--site-border);
+    border-radius: var(--site-radius);
+    background-color: rgba(255, 255, 255, 0.96);
+    box-shadow: 0 4px 18px rgba(11, 37, 69, 0.16);
+}
+
+.back-to-top {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    z-index: 1000;
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    font-family: var(--site-font);
+    font-size: 26px;
+    line-height: 1;
+    color: var(--site-white);
+    background-color: var(--site-primary);
+    box-shadow: 0 4px 16px rgba(11, 37, 69, 0.25);
+    cursor: pointer;
+    opacity: 0;
+    transform: translateY(12px);
+    pointer-events: none;
+    transition: opacity 0.2s, transform 0.2s, background-color 0.2s;
+}
+
+.back-to-top--visible {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+}
+
+.back-to-top:hover {
+    background-color: var(--site-nav);
+}
+
+.back-to-top:focus-visible {
+    outline: 3px solid var(--site-accent);
+    outline-offset: 3px;
+}
+
 @media (max-width: 700px) {
     .content h1 {
         font-size: 28px;
+    }
+
+    .logo.logo--floating {
+        top: 8px;
+        padding: 4px 8px 4px 4px;
+    }
+
+    .back-to-top {
+        right: 16px;
+        bottom: 16px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .back-to-top {
+        transition: none;
     }
 }
