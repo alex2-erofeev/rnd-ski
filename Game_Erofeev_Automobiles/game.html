@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Автомобили — игра</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="game-page">
+    <header class="game-header">
+        <div class="game-header__inner">
+            <a class="game-logo" href="index.html">Автомобили<span>игровое приложение</span></a>
+            <nav class="game-nav" aria-label="Основная навигация">
+                <a href="index.html">Начало</a>
+                <a href="rating.html">Рейтинг</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="game-main game-main--play">
+        <section class="hud" aria-label="Игровая статистика">
+            <div class="hud__item"><span>Игрок</span><strong id="hud-player"></strong></div>
+            <div class="hud__item"><span>Уровень</span><strong id="hud-level">1 / 3</strong></div>
+            <div class="hud__item"><span>Заезд</span><strong id="hud-round">—</strong></div>
+            <div class="hud__item"><span>Очки</span><strong id="hud-score">0</strong></div>
+            <div class="hud__item hud__item--time"><span>Время</span><strong id="hud-time">08:00</strong></div>
+        </section>
+
+        <section class="play-panel">
+            <div class="play-panel__heading">
+                <div>
+                    <p id="level-kicker" class="eyebrow">Уровень 1</p>
+                    <h1 id="level-title">Гонка на двоих</h1>
+                </div>
+                <div class="play-panel__actions">
+                    <button id="finish-level" class="game-button game-button--small game-button--light" type="button">Завершить уровень</button>
+                    <button id="finish-game" class="game-button game-button--small game-button--danger" type="button">Завершить игру</button>
+                </div>
+            </div>
+
+            <div id="level-description" class="level-description"></div>
+            <div id="game-board" class="game-board"></div>
+            <div id="game-message" class="game-message" role="status" aria-live="polite"></div>
+            <div id="game-controls" class="game-controls"></div>
+        </section>
+    </main>
+
+    <footer class="game-footer">Игра сохраняет результат после завершения</footer>
+    <script src="js/storage.js"></script>
+    <script src="js/game.js"></script>
+</body>
+</html>

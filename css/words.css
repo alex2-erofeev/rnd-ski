@@ -104,6 +104,14 @@
     position: absolute;
 }
 
+.words__block2--over {
+    border-color: #c62828;
+}
+
+.words__block3--over {
+    border-color:aquamarine;
+}
+
 @media (max-width: 700px) {
     .words__bottom {
         flex-direction: column;

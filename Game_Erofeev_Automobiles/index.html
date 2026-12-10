@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Автомобили — начать игру</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header class="game-header">
+        <div class="game-header__inner">
+            <a class="game-logo" href="index.html">Автомобили<span>игровое приложение</span></a>
+            <nav class="game-nav" aria-label="Основная навигация">
+                <a class="active" href="index.html">Начало</a>
+                <a href="rating.html">Рейтинг</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="game-main">
+        <section class="start-panel">
+            <div class="start-panel__text">
+                <p class="eyebrow">Курсовая работа</p>
+                <h1>Автомобили</h1>
+                <p class="start-panel__lead">Три разные игры на скорость, расчёт и точность управления.</p>
+                <form id="start-form" class="start-form">
+                    <label for="player-name">Введите имя игрока</label>
+                    <div class="start-form__row">
+                        <input id="player-name" name="player-name" type="text" minlength="2" maxlength="20" autocomplete="nickname" placeholder="Например, Александр" required>
+                        <button class="game-button" type="submit">Начать игру</button>
+                    </div>
+                    <p id="name-error" class="form-error" role="alert"></p>
+                </form>
+            </div>
+            <div class="start-panel__cars" aria-hidden="true">
+                <div class="start-road">
+                    <span class="start-road__line"></span>
+                    <div class="car car--red start-car start-car--one"><span></span></div>
+                    <div class="car car--blue start-car start-car--two"><span></span></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="rules-section">
+            <h2>Что ждёт в игре</h2>
+            <div class="rule-cards">
+                <article class="rule-card">
+                    <span class="rule-card__number">1</span>
+                    <h3>Гонка на двоих</h3>
+                    <p>Первый игрок использует клавиатуру, второй — мышь. Объезжайте препятствия и выиграйте два заезда из трёх.</p>
+                </article>
+                <article class="rule-card">
+                    <span class="rule-card__number">2</span>
+                    <h3>Останови вовремя</h3>
+                    <p>Рассчитайте скорость двух машин и остановите каждую на финише в назначенное время.</p>
+                </article>
+                <article class="rule-card">
+                    <span class="rule-card__number">3</span>
+                    <h3>По маякам</h3>
+                    <p>Ведите машину мышью по кольцевой дороге и проходите маяки в указанное время.</p>
+                </article>
+            </div>
+        </section>
+
+        <section class="general-rules">
+            <h2>Общие правила</h2>
+            <ul>
+                <li>На всю игру отводится 8 минут.</li>
+                <li>Следующий уровень открывается только после успешного прохождения предыдущего.</li>
+                <li>Чем выше уровень, тем больше множитель очков и тем сложнее задания.</li>
+                <li>Уровень или всю игру можно завершить досрочно соответствующей кнопкой.</li>
+                <li>Результат сохраняется в рейтинге на этом компьютере.</li>
+            </ul>
+        </section>
+    </main>
+
+    <footer class="game-footer">Курсовая работа · Разработка игрового приложения «Автомобили»</footer>
+    <script src="js/storage.js"></script>
+    <script src="js/start.js"></script>
+</body>
+</html>

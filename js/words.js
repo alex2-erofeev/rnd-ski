@@ -100,6 +100,31 @@ function showHint() {
     hint.style.display = 'block';
 }
 
+function clearOver() {
+    block2.classList.remove('words__block2--over');
+    block3.classList.remove('words__block3--over');
+}
+
+
+watchOver(block3, 'words__block3--over');
+
+function watchOver(block, className) {
+    block.addEventListener('dragover', function (e) {
+        e.preventDefault();
+
+        clearOver();
+        block.classList.add(className);
+    });
+
+    block.addEventListener('dragleave', function (e) {
+        if (!block.contains(e.relatedTarget)) {
+            block.classList.remove(className);
+        }
+    });
+
+    block.addEventListener('drop', clearOver);
+}
+
 function countClick(key) {
     if (clicks[key] == undefined) {
         clicks[key] = 0;
@@ -210,7 +235,8 @@ function allowDrop(e) {
 }
 
 button.addEventListener('click', showWords);
-block2.addEventListener('dragover', allowDrop);
+watchOver(block2, 'words__block2--over');
+
 block2.addEventListener('drop', dropToBlock2);
-block3.addEventListener('dragover', allowDrop);
+watchOver(block3, 'words__block3--over');
 block3.addEventListener('drop', dropToBlock3);

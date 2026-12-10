@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Автомобили — рейтинг</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header class="game-header">
+        <div class="game-header__inner">
+            <a class="game-logo" href="index.html">Автомобили<span>игровое приложение</span></a>
+            <nav class="game-nav" aria-label="Основная навигация">
+                <a href="index.html">Начало</a>
+                <a class="active" href="rating.html">Рейтинг</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="game-main">
+        <section id="last-result" class="result-panel">
+            <p class="eyebrow">Последний результат</p>
+            <h1 id="result-title">Игра завершена</h1>
+            <p id="result-description" class="result-panel__description"></p>
+            <div id="result-stats" class="result-stats"></div>
+            <div class="result-actions">
+                <a id="play-again" class="game-button" href="game.html">Сыграть ещё раз</a>
+                <a class="game-button game-button--light" href="index.html">Начать с новым именем</a>
+            </div>
+        </section>
+
+        <section id="empty-result" class="result-panel result-panel--empty">
+            <h1>Рейтинг игроков</h1>
+            <p>Здесь появятся результаты после первой завершённой игры.</p>
+            <a class="game-button" href="index.html">Начать игру</a>
+        </section>
+
+        <section class="rating-section">
+            <div class="rating-section__heading">
+                <h2>Лучшие результаты</h2>
+                <span>Очки · пройдено уровней · дата</span>
+            </div>
+            <div class="rating-table-wrap">
+                <table class="rating-table">
+                    <thead>
+                        <tr><th>Место</th><th>Игрок</th><th>Очки</th><th>Уровни</th><th>Результат</th><th>Дата</th></tr>
+                    </thead>
+                    <tbody id="rating-body"></tbody>
+                </table>
+            </div>
+            <p id="rating-empty" class="rating-empty">Пока нет сохранённых результатов.</p>
+        </section>
+    </main>
+
+    <footer class="game-footer">Результаты хранятся в localStorage браузера</footer>
+    <script src="js/storage.js"></script>
+    <script src="js/rating.js"></script>
+</body>
+</html>
