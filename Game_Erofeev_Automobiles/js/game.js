@@ -669,7 +669,6 @@
         road.appendChild(makeElement('div', 'timing-road__line'));
         road.appendChild(makeElement('div', 'timing-finish'));
         row.appendChild(road);
-        board.appendChild(row);
         var carElement = makeCar(index === 0 ? 'red' : 'blue', 'timing-car');
         road.appendChild(carElement);
 
@@ -684,7 +683,6 @@
         row.appendChild(bottom);
         board.appendChild(row);
 
-        car.road = road;
         car.element = carElement;
         car.stopButton = stop;
         carElement.addEventListener('dblclick', function () { stopTimingCar(car); });
@@ -692,8 +690,7 @@
     }
 
     function renderTimingCar(car) {
-        car.element.style.left = ((car.road.clientWidth - 66) * car.progress) + 'px';
-        car.element.style.top = '16px';
+        car.element.style.setProperty('--timing-progress', car.progress);
     }
 
     function stopTimingCar(car, automatic) {

@@ -785,10 +785,13 @@ a {
 }
 
 .timing-car {
+    top: 50%;
+    left: calc((100% - 66px) * var(--timing-progress, 0));
     z-index: 4;
     width: 56px;
     height: 32px;
     border-radius: 8px;
+    transform: translateY(-50%);
 }
 
 .timing-car::before,
@@ -818,9 +821,9 @@ a {
 
 .timing-finish {
     position: absolute;
-    top: 12px;
+    top: 8px;
     right: 31px;
-    bottom: 12px;
+    bottom: 8px;
     z-index: 3;
     width: 13px;
     background: repeating-linear-gradient(0deg, #fff 0 8px, #252525 8px 16px);
@@ -1241,6 +1244,16 @@ a {
         flex: 1;
     }
 
+    .game-page:has(.timing-board) {
+        height: auto;
+        min-height: 100vh;
+        overflow-y: auto;
+    }
+
+    .game-board:has(> .timing-board) {
+        flex: 1 0 auto;
+    }
+
     .game-controls {
         flex-shrink: 0;
         margin-top: 8px;
@@ -1278,7 +1291,6 @@ a {
 
     .timing-board {
         display: flex;
-        height: 100%;
         min-height: 0;
         flex-direction: column;
         padding: 7px;
