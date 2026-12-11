@@ -399,32 +399,22 @@
     }
 
     function makeVerticalPath(width, length) {
-        var segments = [];
-        var start = { x: width / 2, y: 0 };
-        for (var i = 0; i < 4; i++) {
-            var end = {
-                x: i === 3 ? width / 2 : randomInt(Math.round(width * 0.25), Math.round(width * 0.75)),
-                y: -length * (i + 1) / 4
-            };
-            segments.push([
-                start,
-                { x: randomInt(Math.round(width * 0.15), Math.round(width * 0.85)), y: start.y - length / 12 },
-                { x: randomInt(Math.round(width * 0.15), Math.round(width * 0.85)), y: start.y - length / 6 },
-                end
-            ]);
-            start = end;
-        }
-        return buildBezierPath(segments);
+        var bend = (Math.random() < 0.5 ? -1 : 1) * width * 0.3;
+        return buildBezierPath([[
+            { x: width / 2, y: 0 },
+            { x: width / 2 + bend, y: -length / 3 },
+            { x: width / 2 - bend, y: -length * 2 / 3 },
+            { x: width / 2, y: -length }
+        ]]);
     }
 
     function makeHorizontalPath(width, height) {
-        var start = { x: 28, y: height / 2 };
-        var middle = { x: width / 2, y: randomInt(28, Math.max(29, height - 28)) };
-        var end = { x: width - 38, y: height / 2 };
-        return buildBezierPath([
-            [start, { x: width * 0.2, y: randomInt(20, height - 20) }, { x: width * 0.34, y: randomInt(20, height - 20) }, middle],
-            [middle, { x: width * 0.66, y: randomInt(20, height - 20) }, { x: width * 0.8, y: randomInt(20, height - 20) }, end]
-        ]);
+        var length = width - 66;
+        return {
+            points: [{ x: 28, y: height / 2 }, { x: width - 38, y: height / 2 }],
+            lengths: [0, length],
+            totalLength: length
+        };
     }
 
     function makeClosedPath(width, height) {
@@ -470,7 +460,7 @@
             canvas: canvas,
             context: canvas.getContext('2d'),
             car: car,
-            path: makeVerticalPath(canvas.width, randomInt(1000, 1180)),
+            path: null,
             progress: 0,
             lane: 1,
             obstacles: [],
@@ -509,6 +499,11 @@
         var second = createDuelRacer('blue', 'Игрок 2 · мышь', 'Движение мыши · газ — левая кнопка');
         board = mainBoard;
         var racers = [first, second];
+        racers.forEach(function (racer) {
+            racer.canvas.width = racer.track.clientWidth;
+            racer.canvas.height = racer.track.clientHeight;
+            racer.path = makeVerticalPath(racer.canvas.width, randomInt(1000, 1180));
+        });
         racers.forEach(addDuelObstacles);
 
         second.track.addEventListener('mousemove', function (event) {
@@ -538,7 +533,7 @@
 
         function render(racer) {
             var height = racer.canvas.height;
-            var carTop = height - 58;
+            var carTop = height - 76;
             var current = pathPosition(racer.path, racer.progress / racer.path.totalLength);
             var normalX = -Math.sin(current.angle);
             var offset = (racer.lane - 1) * 36;
