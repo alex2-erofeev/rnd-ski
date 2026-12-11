@@ -679,9 +679,8 @@
         board.appendChild(row);
         var canvas = makePathCanvas(road);
         var context = canvas.getContext('2d');
-        car.path = makeHorizontalPath(canvas.width, canvas.height);
-        drawBezierRoad(context, car.path, 50);
-        drawPathFinish(context, car.path, 50);
+        car.canvas = canvas;
+        car.context = context;
         var carElement = makeCar(index === 0 ? 'red' : 'blue', 'timing-car');
         road.appendChild(carElement);
 
@@ -700,7 +699,6 @@
         car.element = carElement;
         car.stopButton = stop;
         carElement.addEventListener('dblclick', function () { stopTimingCar(car); });
-        renderTimingCar(car);
         return car;
     }
 
@@ -744,6 +742,14 @@
         board = timingBoard;
         var cars = [createTimingCar(0), createTimingCar(1)];
         board = mainBoard;
+        cars.forEach(function (car) {
+            car.canvas.width = car.road.clientWidth;
+            car.canvas.height = car.road.clientHeight;
+            car.path = makeHorizontalPath(car.canvas.width, car.canvas.height);
+            drawBezierRoad(car.context, car.path, 50);
+            drawPathFinish(car.context, car.path, 50);
+            renderTimingCar(car);
+        });
         var total = makeElement('div', 'timing-total', 'Рассчитайте скорость: длина ÷ время. Затем нажмите «Поехали».');
         timingBoard.appendChild(total);
         setMessage('Заезд ' + state.round + ': сначала выберите скорость обеих машин.', 'info');
