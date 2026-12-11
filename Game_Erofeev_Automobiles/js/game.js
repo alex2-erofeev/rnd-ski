@@ -27,7 +27,8 @@
         keys: {},
         mouseGas: false,
         levelStats: null,
-        passedLevels: 0,
+        statsByLevel: { 1: null, 2: null, 3: null },
+        passedByLevel: { 1: false, 2: false, 3: false },
         route: null
     };
 
@@ -45,7 +46,7 @@
         3: {
             title: 'По маякам',
             goal: 'Точно пройдите 6 маяков из 9 и финишируйте минимум в 2 заездах.',
-            text: 'Зажмите красную машину левой кнопкой мыши и ведите её по дороге по часовой стрелке. Зелёная машина показывает правильный темп. Возле каждого маяка указано его время.'
+            text: 'Зажмите красную машину и ведите её по новому маршруту в каждом заезде. Зелёная машина показывает темп. Небольшой съезд штрафуется, сильный уход от трассы завершает заезд аварией.'
         }
     };
 
@@ -117,12 +118,29 @@
         });
     }
 
+    function updateLevelTabs() {
+        document.querySelectorAll('.level-tab').forEach(function (tab) {
+            var level = Number(tab.dataset.level);
+            tab.classList.toggle('is-active', level === state.level);
+            tab.classList.toggle('is-passed', state.passedByLevel[level]);
+            var status = document.getElementById('level-status-' + level);
+            if (state.passedByLevel[level]) {
+                status.textContent = 'Пройден';
+            } else if (state.statsByLevel[level]) {
+                status.textContent = 'Есть результат';
+            } else {
+                status.textContent = 'Не начат';
+            }
+        });
+    }
+
     function setLevelText() {
         document.getElementById('level-kicker').textContent = 'Уровень ' + state.level;
         document.getElementById('level-title').textContent = levelInfo[state.level].title;
         description.innerHTML = '';
         description.appendChild(makeElement('p', '', levelInfo[state.level].text));
         description.appendChild(makeElement('p', '', 'Условие: ' + levelInfo[state.level].goal));
+        updateLevelTabs();
         updateHud();
     }
 
@@ -140,18 +158,29 @@
     function showIntro() {
         cleanupRound();
         state.round = 0;
-        state.levelStats = null;
+        state.levelStats = state.statsByLevel[state.level];
         setLevelText();
         finishLevelButton.disabled = true;
         setMessage('', '');
-        setControls([{ text: 'Начать уровень', action: startLevel }]);
+        setControls([{ text: state.levelStats ? 'Пройти уровень заново' : 'Начать уровень', action: startLevel }]);
         board.innerHTML = '';
         var intro = makeElement('div', 'level-intro');
         intro.appendChild(makeElement('div', 'level-intro__icon', state.level));
         intro.appendChild(makeElement('h2', '', levelInfo[state.level].title));
         intro.appendChild(makeElement('p', '', levelInfo[state.level].text));
         intro.appendChild(makeElement('p', 'level-intro__goal', levelInfo[state.level].goal));
+        if (state.levelStats) {
+            intro.appendChild(makeElement('p', 'level-intro__saved', levelResultText()));
+        }
         board.appendChild(intro);
+    }
+
+    function switchLevel(level) {
+        if (level === state.level) {
+            return;
+        }
+        state.level = level;
+        showIntro();
     }
 
     function startLevel() {
@@ -163,6 +192,8 @@
         } else {
             state.levelStats = { beacons: 0, finishes: 0 };
         }
+        state.statsByLevel[state.level] = state.levelStats;
+        updateLevelTabs();
         finishLevelButton.disabled = false;
         nextRound();
     }
@@ -217,30 +248,39 @@
         return 'Точных маяков: ' + state.levelStats.beacons + ' из 9, финишей: ' + state.levelStats.finishes + ' из 3.';
     }
 
+    function allLevelsPassed() {
+        return state.passedByLevel[1] && state.passedByLevel[2] && state.passedByLevel[3];
+    }
+
+    function completedLevels() {
+        return Number(state.passedByLevel[1]) + Number(state.passedByLevel[2]) + Number(state.passedByLevel[3]);
+    }
+
     function finishLevel() {
         if (!state.levelStats) {
             return;
         }
         cleanupRound();
         var passed = levelPassed();
+        state.passedByLevel[state.level] = passed;
+        state.statsByLevel[state.level] = state.levelStats;
+        updateLevelTabs();
         if (passed) {
-            state.passedLevels = Math.max(state.passedLevels, state.level);
             setMessage('Уровень пройден! ' + levelResultText(), 'success');
-            if (state.level === 3) {
-                setControls([{ text: 'Увидеть итог игры', action: function () { finishGame('win'); } }]);
-            } else {
-                setControls([{ text: 'Перейти на уровень ' + (state.level + 1), action: function () {
-                    state.level++;
-                    showIntro();
-                } }]);
-            }
         } else {
-            setMessage('Уровень пока не пройден. ' + levelResultText() + ' Попробуйте ещё раз.', 'error');
-            setControls([
-                { text: 'Повторить уровень', action: startLevel },
-                { text: 'Завершить игру', light: true, action: function () { finishGame('failed'); } }
-            ]);
+            setMessage('Условие не выполнено. ' + levelResultText() + ' Можно повторить уровень или открыть другой.', 'error');
         }
+        var buttons = [{ text: 'Повторить уровень', action: startLevel }];
+        if (state.level < 3) {
+            buttons.push({ text: 'Перейти на уровень ' + (state.level + 1), light: true, action: function () {
+                switchLevel(state.level + 1);
+            } });
+        } else {
+            buttons.push({ text: 'Увидеть итог игры', light: true, action: function () {
+                finishGame(allLevelsPassed() ? 'win' : 'manual');
+            } });
+        }
+        setControls(buttons);
     }
 
     function finishGame(reason) {
@@ -255,33 +295,182 @@
             name: player,
             score: state.score,
             level: state.level,
-            levelsCompleted: reason === 'win' ? 3 : state.passedLevels,
+            levelsCompleted: completedLevels(),
             reason: reason,
             date: new Date().toISOString()
         };
-        saveGameResult(result);
-        window.location.href = 'rating.html';
+        var saved = saveGameResult(result);
+        window.location.href = saved ? 'rating.html' : 'rating.html?save=error';
+    }
+
+    function bezierPoint(segment, t) {
+        var k = 1 - t;
+        return {
+            x: k * k * k * segment[0].x + 3 * k * k * t * segment[1].x + 3 * k * t * t * segment[2].x + t * t * t * segment[3].x,
+            y: k * k * k * segment[0].y + 3 * k * k * t * segment[1].y + 3 * k * t * t * segment[2].y + t * t * t * segment[3].y
+        };
+    }
+
+    function buildBezierPath(segments) {
+        var path = { points: [], lengths: [], totalLength: 0 };
+        segments.forEach(function (segment) {
+            for (var i = 0; i <= 50; i++) {
+                if (path.points.length && i === 0) {
+                    continue;
+                }
+                var point = bezierPoint(segment, i / 50);
+                if (path.points.length) {
+                    var previous = path.points[path.points.length - 1];
+                    path.totalLength += Math.hypot(point.x - previous.x, point.y - previous.y);
+                }
+                path.points.push(point);
+                path.lengths.push(path.totalLength);
+            }
+        });
+        return path;
+    }
+
+    function pathPosition(path, progress) {
+        var distance = Math.max(0, Math.min(1, progress)) * path.totalLength;
+        var index = 1;
+        while (index < path.lengths.length - 1 && path.lengths[index] < distance) {
+            index++;
+        }
+        var first = path.points[index - 1];
+        var second = path.points[index];
+        var part = (distance - path.lengths[index - 1]) / Math.max(0.001, path.lengths[index] - path.lengths[index - 1]);
+        return {
+            x: first.x + (second.x - first.x) * part,
+            y: first.y + (second.y - first.y) * part,
+            angle: Math.atan2(second.y - first.y, second.x - first.x)
+        };
+    }
+
+    function nearestPathPosition(path, x, y) {
+        var nearest = { distance: Infinity, progress: 0 };
+        path.points.forEach(function (point, index) {
+            var distance = Math.hypot(point.x - x, point.y - y);
+            if (distance < nearest.distance) {
+                nearest.distance = distance;
+                nearest.progress = path.lengths[index] / path.totalLength;
+            }
+        });
+        return nearest;
+    }
+
+    function makePathCanvas(container) {
+        var canvas = makeElement('canvas', 'path-canvas');
+        canvas.width = container.clientWidth;
+        canvas.height = container.clientHeight;
+        container.appendChild(canvas);
+        return canvas;
+    }
+
+    function drawBezierRoad(context, path, width) {
+        context.lineCap = 'round';
+        context.lineJoin = 'round';
+        context.beginPath();
+        context.moveTo(path.points[0].x, path.points[0].y);
+        path.points.slice(1).forEach(function (point) { context.lineTo(point.x, point.y); });
+        context.strokeStyle = '#edf1ec';
+        context.lineWidth = width + 6;
+        context.setLineDash([]);
+        context.stroke();
+        context.strokeStyle = '#596168';
+        context.lineWidth = width;
+        context.stroke();
+        context.strokeStyle = 'rgba(255, 255, 255, 0.6)';
+        context.lineWidth = 2;
+        context.setLineDash([13, 14]);
+        context.stroke();
+        context.setLineDash([]);
+    }
+
+    function drawPathFinish(context, path, width) {
+        var end = pathPosition(path, 1);
+        context.save();
+        context.translate(end.x, end.y);
+        context.rotate(end.angle);
+        for (var i = -Math.floor(width / 20); i < Math.floor(width / 20); i++) {
+            context.fillStyle = i % 2 ? '#ffffff' : '#222222';
+            context.fillRect(-5, i * 10, 10, 10);
+        }
+        context.restore();
+    }
+
+    function makeVerticalPath(width, length) {
+        var segments = [];
+        var start = { x: width / 2, y: 0 };
+        for (var i = 0; i < 4; i++) {
+            var end = {
+                x: i === 3 ? width / 2 : randomInt(Math.round(width * 0.25), Math.round(width * 0.75)),
+                y: -length * (i + 1) / 4
+            };
+            segments.push([
+                start,
+                { x: randomInt(Math.round(width * 0.15), Math.round(width * 0.85)), y: start.y - length / 12 },
+                { x: randomInt(Math.round(width * 0.15), Math.round(width * 0.85)), y: start.y - length / 6 },
+                end
+            ]);
+            start = end;
+        }
+        return buildBezierPath(segments);
+    }
+
+    function makeHorizontalPath(width, height) {
+        var start = { x: 28, y: height / 2 };
+        var middle = { x: width / 2, y: randomInt(28, Math.max(29, height - 28)) };
+        var end = { x: width - 38, y: height / 2 };
+        return buildBezierPath([
+            [start, { x: width * 0.2, y: randomInt(20, height - 20) }, { x: width * 0.34, y: randomInt(20, height - 20) }, middle],
+            [middle, { x: width * 0.66, y: randomInt(20, height - 20) }, { x: width * 0.8, y: randomInt(20, height - 20) }, end]
+        ]);
+    }
+
+    function makeClosedPath(width, height) {
+        var points = [];
+        var count = 7;
+        var radiusX = randomInt(Math.round(width * 0.29), Math.round(width * 0.36));
+        var radiusY = randomInt(Math.round(height * 0.29), Math.round(height * 0.36));
+        for (var i = 0; i < count; i++) {
+            var angle = -Math.PI / 2 + i * Math.PI * 2 / count + (Math.random() - 0.5) * 0.12;
+            var scale = 0.88 + Math.random() * 0.22;
+            points.push({
+                x: width / 2 + Math.cos(angle) * radiusX * scale,
+                y: height / 2 + Math.sin(angle) * radiusY * scale
+            });
+        }
+        var segments = [];
+        for (var j = 0; j < count; j++) {
+            var previous = points[(j + count - 1) % count];
+            var start = points[j];
+            var end = points[(j + 1) % count];
+            var next = points[(j + 2) % count];
+            segments.push([
+                start,
+                { x: start.x + (end.x - previous.x) / 6, y: start.y + (end.y - previous.y) / 6 },
+                { x: end.x - (next.x - start.x) / 6, y: end.y - (next.y - start.y) / 6 },
+                end
+            ]);
+        }
+        return buildBezierPath(segments);
     }
 
     function createDuelRacer(color, name, help) {
         var track = makeElement('div', 'duel-track');
+        board.appendChild(track);
+        var canvas = makePathCanvas(track);
         track.appendChild(makeElement('div', 'duel-track__name', name));
-        [33.333, 66.666].forEach(function (position) {
-            var line = makeElement('div', 'lane-line');
-            line.style.left = position + '%';
-            track.appendChild(line);
-        });
         var car = makeCar(color, 'duel-car');
         car.dataset.lane = '1';
         track.appendChild(car);
-        var finish = makeElement('div', 'duel-finish');
-        track.appendChild(finish);
         track.appendChild(makeElement('div', 'duel-player-help', help));
-        board.appendChild(track);
         var racer = {
             track: track,
+            canvas: canvas,
+            context: canvas.getContext('2d'),
             car: car,
-            finish: finish,
+            path: makeVerticalPath(canvas.width, randomInt(1000, 1180)),
             progress: 0,
             lane: 1,
             obstacles: [],
@@ -296,14 +485,14 @@
         return racer;
     }
 
-    function addDuelObstacles(racer, distance) {
+    function addDuelObstacles(racer) {
         var count = 7 + state.round;
         for (var i = 0; i < count; i++) {
             var obstacle = makeElement('div', 'duel-obstacle');
             racer.track.appendChild(obstacle);
             racer.obstacles.push({
                 element: obstacle,
-                distance: 150 + i * ((distance - 240) / count) + randomInt(0, 45),
+                distance: (i + 1) * racer.path.totalLength / (count + 1) + randomInt(-15, 15),
                 lane: randomInt(0, 2),
                 hit: false
             });
@@ -319,9 +508,8 @@
         var first = createDuelRacer('red', player + ' · клавиатура', 'A / D или ← / → · газ W или ↑');
         var second = createDuelRacer('blue', 'Игрок 2 · мышь', 'Движение мыши · газ — левая кнопка');
         board = mainBoard;
-        var distance = randomInt(950, 1100);
         var racers = [first, second];
-        racers.forEach(function (racer) { addDuelObstacles(racer, distance); });
+        racers.forEach(addDuelObstacles);
 
         second.track.addEventListener('mousemove', function (event) {
             if (!state.activeRound) {
@@ -346,22 +534,31 @@
 
         state.activeRound = true;
         state.lastFrame = performance.now();
-        setMessage('Заезд ' + state.round + ': объезжайте препятствия и доберитесь до финиша первым!', 'info');
+        setMessage('Заезд ' + state.round + ': объезжайте препятствия на извилистой трассе и финишируйте первым!', 'info');
 
         function render(racer) {
-            var width = racer.track.clientWidth;
-            var height = racer.track.clientHeight;
-            var laneWidth = width / 3;
-            var carTop = height - 100;
-            var scale = 0.43;
-            racer.car.style.left = (racer.lane * laneWidth + (laneWidth - 40) / 2) + 'px';
-            racer.car.style.top = carTop + 'px';
-            racer.finish.style.top = (carTop - (distance - racer.progress) * scale) + 'px';
+            var height = racer.canvas.height;
+            var carTop = height - 58;
+            var current = pathPosition(racer.path, racer.progress / racer.path.totalLength);
+            var normalX = -Math.sin(current.angle);
+            var offset = (racer.lane - 1) * 36;
+            racer.context.clearRect(0, 0, racer.canvas.width, height);
+            racer.context.save();
+            racer.context.translate(0, carTop - current.y);
+            drawBezierRoad(racer.context, racer.path, 122);
+            drawPathFinish(racer.context, racer.path, 122);
+            racer.context.restore();
+            racer.car.style.left = (current.x + normalX * offset - 20) + 'px';
+            racer.car.style.top = (carTop - 33) + 'px';
+            racer.car.style.transform = 'rotate(' + (current.angle + Math.PI / 2) + 'rad)';
             racer.obstacles.forEach(function (obstacle) {
-                var top = carTop - (obstacle.distance - racer.progress) * scale;
-                obstacle.element.style.left = (obstacle.lane * laneWidth + (laneWidth - 42) / 2) + 'px';
-                obstacle.element.style.top = top + 'px';
-                obstacle.element.style.display = top < -40 || top > height + 20 ? 'none' : 'block';
+                var point = pathPosition(racer.path, obstacle.distance / racer.path.totalLength);
+                var top = point.y + carTop - current.y;
+                var obstacleOffset = (obstacle.lane - 1) * 36;
+                obstacle.element.style.left = (point.x - Math.sin(point.angle) * obstacleOffset - 21) + 'px';
+                obstacle.element.style.top = (top - 14) + 'px';
+                obstacle.element.style.transform = 'rotate(' + (point.angle + Math.PI / 2) + 'rad)';
+                obstacle.element.style.display = top < -50 || top > height + 30 ? 'none' : 'block';
             });
         }
 
@@ -381,6 +578,9 @@
         function complete(winner) {
             if (!state.activeRound) {
                 return;
+            }
+            if (winner) {
+                winner.car.classList.add('car--finish');
             }
             if (winner === first) {
                 state.levelStats.wins++;
@@ -404,28 +604,24 @@
             second.gas = state.mouseGas;
 
             racers.forEach(function (racer) {
-                var speed = (racer.gas ? 94 : 53) + state.round * 5 + state.level * 2;
+                var speed = (racer.gas ? 105 : 58) + state.round * 5;
                 if (now < racer.slowUntil) {
                     speed *= 0.35;
                 }
                 racer.progress += speed * delta;
                 racer.obstacles.forEach(function (obstacle) {
-                    if (!obstacle.hit && obstacle.lane === racer.lane && Math.abs(obstacle.distance - racer.progress) < 24) {
+                    if (!obstacle.hit && obstacle.lane === racer.lane && Math.abs(obstacle.distance - racer.progress) < 25) {
                         hitObstacle(racer, obstacle);
                     }
                 });
                 render(racer);
             });
 
-            if (first.progress >= distance || second.progress >= distance) {
-                if (first.progress >= distance && second.progress >= distance) {
-                    complete(first.progress > second.progress ? first : second);
-                } else {
-                    complete(first.progress >= distance ? first : second);
-                }
+            if (first.progress >= first.path.totalLength || second.progress >= second.path.totalLength) {
+                complete(first.progress >= first.path.totalLength ? first : second);
                 return;
             }
-            if (state.roundElapsed >= 25) {
+            if (state.roundElapsed >= 28) {
                 if (Math.abs(first.progress - second.progress) < 10) {
                     complete(null);
                 } else {
@@ -460,8 +656,7 @@
             speed: 0,
             progress: 0,
             stopped: false,
-            success: false,
-            slope: randomInt(-7, 7)
+            success: false
         };
         var speeds = shuffle([correctSpeed - 15, correctSpeed, correctSpeed + 15]);
         car.speedButtons = [];
@@ -485,14 +680,15 @@
         row.appendChild(top);
 
         var road = makeElement('div', 'timing-road');
-        var line = makeElement('div', 'timing-road__line');
-        line.style.transform = 'rotate(' + (car.slope / 8) + 'deg)';
-        road.appendChild(line);
-        var finish = makeElement('div', 'timing-finish');
-        road.appendChild(finish);
+        row.appendChild(road);
+        board.appendChild(row);
+        var canvas = makePathCanvas(road);
+        var context = canvas.getContext('2d');
+        car.path = makeHorizontalPath(canvas.width, canvas.height);
+        drawBezierRoad(context, car.path, 50);
+        drawPathFinish(context, car.path, 50);
         var carElement = makeCar(index === 0 ? 'red' : 'blue', 'timing-car');
         road.appendChild(carElement);
-        row.appendChild(road);
 
         var bottom = makeElement('div', 'timing-row__bottom');
         car.status = makeElement('div', 'timing-status', 'Выберите скорость');
@@ -507,7 +703,6 @@
 
         car.road = road;
         car.element = carElement;
-        car.finishElement = finish;
         car.stopButton = stop;
         carElement.addEventListener('dblclick', function () { stopTimingCar(car); });
         renderTimingCar(car);
@@ -515,11 +710,10 @@
     }
 
     function renderTimingCar(car) {
-        var width = car.road.clientWidth;
-        var maxLeft = Math.max(100, width - 78);
-        car.element.style.left = (20 + (maxLeft - 20) * car.progress) + 'px';
-        car.element.style.top = (31 + car.slope * car.progress) + 'px';
-        car.finishElement.style.left = (maxLeft + 42) + 'px';
+        var point = pathPosition(car.path, car.progress);
+        car.element.style.left = (point.x - 28) + 'px';
+        car.element.style.top = (point.y - 16) + 'px';
+        car.element.style.transform = 'rotate(' + point.angle + 'rad)';
     }
 
     function stopTimingCar(car, automatic) {
@@ -534,6 +728,7 @@
         car.success = !automatic && car.progress >= 0.88 && car.progress <= 1.03 && timeError <= 1.1;
         if (car.success) {
             var points = Math.max(40, 150 - Math.round((timeError + positionError * car.target) * 40));
+            car.element.classList.add('car--finish');
             state.levelStats.successes++;
             changeScore(points * multiplier());
             car.status.textContent = 'Точно! Ошибка ' + timeError.toFixed(1) + ' c · +' + Math.round(points * multiplier()) + ' очков';
@@ -616,55 +811,35 @@
             }
             state.animation = requestAnimationFrame(frame);
         }
-
-        window.addEventListener('resize', function () {
-            cars.forEach(renderTimingCar);
-        });
-    }
-
-    function routePoint(route, progress) {
-        var angle = -Math.PI / 2 + progress * Math.PI * 2;
-        return {
-            x: route.cx + route.pathX * Math.cos(angle),
-            y: route.cy + route.pathY * Math.sin(angle)
-        };
     }
 
     function positionRouteCar(car, route, progress) {
-        var point = routePoint(route, progress);
+        var point = pathPosition(route.path, progress);
         car.style.left = point.x + 'px';
         car.style.top = point.y + 'px';
+        car.style.transform = 'translate(-50%, -50%) rotate(' + (point.angle + Math.PI / 2) + 'rad)';
     }
 
     function startRouteRound() {
         board.innerHTML = '';
         var routeBoard = makeElement('div', 'route-board');
         board.appendChild(routeBoard);
-        var width = routeBoard.clientWidth;
-        var height = routeBoard.clientHeight;
-        var radiusX = randomInt(Math.round(width * 0.27), Math.round(width * 0.32));
-        var radiusY = randomInt(135, 160);
+        var canvas = makePathCanvas(routeBoard);
+        var context = canvas.getContext('2d');
         var route = {
             board: routeBoard,
-            cx: width / 2,
-            cy: height / 2,
-            pathX: radiusX - 13,
-            pathY: radiusY - 13,
+            path: makeClosedPath(canvas.width, canvas.height),
             progress: 0,
             guideProgress: 0,
             dragging: false,
-            finalTime: randomInt(15, 17) - (state.round - 1) * 0.5,
+            finalTime: randomInt(17, 20) - (state.round - 1) * 0.5,
             lastPenalty: -2,
             exact: 0,
             beacons: []
         };
         state.route = route;
-        var loop = makeElement('div', 'route-loop');
-        loop.style.width = radiusX * 2 + 'px';
-        loop.style.height = radiusY * 2 + 'px';
-        loop.style.left = (route.cx - radiusX) + 'px';
-        loop.style.top = (route.cy - radiusY) + 'px';
-        routeBoard.appendChild(loop);
+        drawBezierRoad(context, route.path, 52);
+        drawPathFinish(context, route.path, 52);
 
         route.playerCar = makeCar('red', 'route-car');
         route.guideCar = makeCar('green', 'route-guide');
@@ -674,23 +849,24 @@
         routeBoard.appendChild(route.info);
         routeBoard.appendChild(makeElement('div', 'route-help', 'Зажмите красную машину и ведите её по дороге'));
 
-        [0.25, 0.5, 0.75].forEach(function (position, index) {
+        for (var i = 0; i < 3; i++) {
+            var position = (i + 0.25 + Math.random() * 0.5) / 3;
             var target = route.finalTime * position;
-            var beaconElement = makeElement('div', 'route-beacon', index + 1);
-            var point = routePoint(route, position);
+            var beaconElement = makeElement('div', 'route-beacon', i + 1);
+            var point = pathPosition(route.path, position);
             beaconElement.style.left = point.x + 'px';
             beaconElement.style.top = point.y + 'px';
             beaconElement.appendChild(makeElement('small', '', target.toFixed(1) + ' c'));
             routeBoard.appendChild(beaconElement);
             route.beacons.push({ position: position, target: target, passed: false, element: beaconElement });
-        });
+        }
 
         positionRouteCar(route.playerCar, route, 0);
         positionRouteCar(route.guideCar, route, 0);
         state.activeRound = true;
         state.roundElapsed = 0;
         state.lastFrame = performance.now();
-        setMessage('Заезд ' + state.round + ': проходите маяки в указанное время и завершите круг.', 'info');
+        setMessage('Заезд ' + state.round + ': новый маршрут и новые маяки. Проходите их в указанное время.', 'info');
 
         route.playerCar.addEventListener('mousedown', function (event) {
             if (event.button === 0 && state.activeRound) {
@@ -712,22 +888,22 @@
             var rect = routeBoard.getBoundingClientRect();
             var x = event.clientX - rect.left;
             var y = event.clientY - rect.top;
-            var normalizedX = (x - route.cx) / route.pathX;
-            var normalizedY = (y - route.cy) / route.pathY;
-            var radial = Math.sqrt(normalizedX * normalizedX + normalizedY * normalizedY);
-            if (Math.abs(radial - 1) > 0.2) {
+            var nearest = nearestPathPosition(route.path, x, y);
+            if (nearest.distance > 70) {
+                crashRoute(route, x, y);
+                return;
+            }
+            if (nearest.distance > 32) {
                 routeBoard.classList.add('route-board--offroad');
                 if (state.roundElapsed - route.lastPenalty > 0.8) {
                     route.lastPenalty = state.roundElapsed;
                     changeScore(-5);
-                    setMessage('Машина съехала с дороги. Штраф 5 очков.', 'error');
+                    setMessage('Машина на обочине. Штраф 5 очков. Дальше от трассы — авария!', 'error');
                 }
                 return;
             }
             routeBoard.classList.remove('route-board--offroad');
-            var angle = Math.atan2(normalizedY, normalizedX);
-            var next = (angle + Math.PI / 2) / (Math.PI * 2);
-            next = (next + 1) % 1;
+            var next = nearest.progress;
             var current = route.progress % 1;
             var delta = next - current;
             if (delta > 0.5) {
@@ -735,7 +911,7 @@
             } else if (delta < -0.5) {
                 delta += 1;
             }
-            if (delta < -0.08 || delta > 0.15) {
+            if (delta < -0.06 || delta > 0.12) {
                 return;
             }
             var previous = route.progress;
@@ -747,6 +923,26 @@
             });
             positionRouteCar(route.playerCar, route, route.progress);
         });
+
+        function crashRoute(currentRoute, x, y) {
+            if (!state.activeRound || state.route !== currentRoute) {
+                return;
+            }
+            state.activeRound = false;
+            currentRoute.dragging = false;
+            cancelAnimationFrame(state.animation);
+            changeScore(-30);
+            currentRoute.playerCar.style.left = x + 'px';
+            currentRoute.playerCar.style.top = y + 'px';
+            currentRoute.playerCar.classList.add('route-car--crash');
+            currentRoute.board.classList.add('route-board--offroad');
+            setMessage('Авария! Машина слишком далеко ушла от трассы. Штраф 30 очков.', 'error');
+            setTimeout(function () {
+                if (state.route === currentRoute) {
+                    endRound('Заезд провален из-за аварии. Точных маяков: ' + currentRoute.exact + ' из 3.', 'error');
+                }
+            }, 1100);
+        }
 
         function passBeacon(beacon) {
             beacon.passed = true;
@@ -777,9 +973,10 @@
             route.info.appendChild(makeElement('strong', '', 'Время: ' + state.roundElapsed.toFixed(1) + ' / ' + route.finalTime.toFixed(1) + ' c'));
             route.info.appendChild(makeElement('span', '', 'Точных маяков в заезде: ' + route.exact + ' / 3'));
             if (route.progress >= 1) {
+                route.playerCar.classList.add('car--finish');
                 state.levelStats.finishes++;
                 changeScore(100 * multiplier());
-                endRound('Круг завершён! Точных маяков: ' + route.exact + ' из 3. За финиш начислено 200 очков.', 'success');
+                endRound('Маршрут завершён! Точных маяков: ' + route.exact + ' из 3. За финиш начислено 200 очков.', 'success');
                 return;
             }
             if (state.roundElapsed >= route.finalTime + 5) {
@@ -850,6 +1047,9 @@
 
     finishLevelButton.addEventListener('click', finishLevel);
     finishGameButton.addEventListener('click', function () { finishGame('manual'); });
+    document.querySelectorAll('.level-tab').forEach(function (tab) {
+        tab.addEventListener('click', function () { switchLevel(Number(tab.dataset.level)); });
+    });
 
     var gameTimer = setInterval(function () {
         if (state.finished) {

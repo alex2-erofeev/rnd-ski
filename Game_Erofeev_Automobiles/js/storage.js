@@ -26,7 +26,7 @@ function getPlayer() {
 }
 
 function setPlayer(name) {
-    writeValue(AUTOMOBILES_PLAYER, name);
+    return writeValue(AUTOMOBILES_PLAYER, name);
 }
 
 function getResults() {
@@ -41,8 +41,19 @@ function getLastResult() {
 function saveGameResult(result) {
     var results = getResults();
     results.push(result);
-    writeValue(AUTOMOBILES_RESULTS, results);
-    writeValue(AUTOMOBILES_LAST, result);
+    var resultsSaved = writeValue(AUTOMOBILES_RESULTS, results);
+    var lastSaved = writeValue(AUTOMOBILES_LAST, result);
+    return resultsSaved && lastSaved;
+}
+
+function clearGameResults() {
+    try {
+        localStorage.removeItem(AUTOMOBILES_RESULTS);
+        localStorage.removeItem(AUTOMOBILES_LAST);
+        return true;
+    } catch (error) {
+        return false;
+    }
 }
 
 function formatGameDate(value) {

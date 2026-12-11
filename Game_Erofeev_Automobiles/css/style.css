@@ -18,8 +18,10 @@
 body {
     display: flex;
     flex-direction: column;
-    min-height: 100vh;
+    height: 100vh;
+    min-height: 0;
     margin: 0;
+    overflow: hidden;
     font-family: "Segoe UI", Arial, sans-serif;
     font-size: 16px;
     line-height: 1.5;
@@ -38,6 +40,7 @@ a {
 }
 
 .game-header {
+    flex-shrink: 0;
     border-bottom: 1px solid var(--auto-border);
     background: var(--auto-white);
 }
@@ -49,9 +52,9 @@ a {
     gap: 20px;
     width: 100%;
     max-width: 1120px;
-    min-height: 76px;
+    min-height: 58px;
     margin: 0 auto;
-    padding: 12px 20px;
+    padding: 8px 20px;
 }
 
 .game-logo {
@@ -95,11 +98,15 @@ a {
 }
 
 .game-main {
+    display: flex;
+    min-height: 0;
     flex: 1;
+    flex-direction: column;
     width: 100%;
     max-width: 1120px;
     margin: 0 auto;
-    padding: 30px 20px 40px;
+    padding: 14px 20px;
+    overflow: hidden;
 }
 
 .game-main--play {
@@ -944,6 +951,459 @@ a {
     box-shadow: inset 0 0 0 5px rgba(185, 67, 67, 0.7);
 }
 
+.path-canvas {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+}
+
+.level-switch {
+    display: grid;
+    flex-shrink: 0;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.level-tab {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-width: 0;
+    padding: 7px 12px;
+    border: 1px solid var(--auto-border);
+    border-radius: 6px;
+    color: var(--auto-primary);
+    background: var(--auto-white);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.level-tab small {
+    color: var(--auto-muted);
+    font-size: 11px;
+    font-weight: 400;
+}
+
+.level-tab.is-active {
+    border-color: var(--auto-blue);
+    background: #e8f1f8;
+}
+
+.level-tab.is-passed small {
+    color: var(--auto-green);
+    font-weight: 700;
+}
+
+.level-intro__saved {
+    color: var(--auto-primary) !important;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.route-car--crash {
+    pointer-events: none;
+    animation: route-crash 1.05s ease-in forwards;
+}
+
+@keyframes route-crash {
+    0% { transform: translate(-50%, -50%) rotate(0deg) scale(1); }
+    45% { transform: translate(calc(-50% + 28px), calc(-50% - 35px)) rotate(330deg) scale(0.9); }
+    100% { transform: translate(calc(-50% + 65px), calc(-50% + 25px)) rotate(760deg) scale(0.55); }
+}
+
+.route-beacon--good {
+    animation: beacon-good 0.45s ease-out;
+}
+
+@keyframes beacon-good {
+    50% { transform: translate(-50%, -50%) scale(1.35); }
+}
+
+.car--finish {
+    animation: car-finish 0.65s ease-out;
+}
+
+@keyframes car-finish {
+    50% { filter: brightness(1.45) drop-shadow(0 0 8px rgba(255, 255, 255, 0.95)); }
+}
+
+.rating-page .rating-section {
+    min-height: 0;
+    flex: 1;
+}
+
+.rating-page .rating-table-wrap {
+    min-height: 0;
+    flex: 1;
+    overflow: auto;
+}
+
+.rating-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 12px;
+}
+
+.rating-save-status {
+    margin: 0;
+    color: var(--auto-green);
+    font-size: 13px;
+}
+
+.rating-save-status--error {
+    color: var(--auto-red);
+}
+
+.clear-rating {
+    padding: 6px 10px;
+    border: 1px solid #c78f8f;
+    border-radius: 5px;
+    color: var(--auto-red);
+    background: var(--auto-white);
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+@media (min-width: 651px) {
+    .game-logo {
+        font-size: 22px;
+    }
+
+    .game-main--play {
+        max-width: 1200px;
+        padding-top: 10px;
+        padding-bottom: 10px;
+    }
+
+    .game-page .game-footer {
+        display: none;
+    }
+
+    .start-panel__text {
+        padding: 16px 26px;
+    }
+
+    .start-panel h1 {
+        margin: 2px 0 6px;
+        font-size: 36px;
+    }
+
+    .start-panel__lead {
+        margin-bottom: 12px;
+        font-size: 16px;
+    }
+
+    .start-panel__cars {
+        padding: 10px 34px 10px 10px;
+    }
+
+    .start-road {
+        width: 160px;
+        height: 190px;
+    }
+
+    .form-error {
+        min-height: 16px;
+        margin-top: 3px;
+        font-size: 12px;
+    }
+
+    .rules-section {
+        margin-top: 12px;
+    }
+
+    .rules-section h2 {
+        margin-bottom: 8px;
+        font-size: 21px;
+    }
+
+    .rule-cards {
+        gap: 12px;
+    }
+
+    .rule-card {
+        padding: 11px 14px;
+    }
+
+    .rule-card__number {
+        width: 24px;
+        height: 24px;
+        font-size: 13px;
+    }
+
+    .rule-card h3 {
+        margin: 5px 0 4px;
+        font-size: 16px;
+    }
+
+    .rule-card p {
+        font-size: 12px;
+        line-height: 1.35;
+    }
+
+    .general-rules {
+        margin-top: 12px;
+        padding: 10px 18px;
+    }
+
+    .general-rules h2 {
+        margin-bottom: 4px;
+        font-size: 18px;
+    }
+
+    .general-rules ul {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 2px 24px;
+        font-size: 12px;
+        line-height: 1.35;
+    }
+
+    .game-footer {
+        flex-shrink: 0;
+        padding: 8px 16px;
+        font-size: 12px;
+    }
+
+    .hud {
+        flex-shrink: 0;
+        margin-bottom: 8px;
+    }
+
+    .hud__item {
+        padding: 6px 14px;
+    }
+
+    .hud__item strong {
+        font-size: 16px;
+    }
+
+    .play-panel {
+        display: flex;
+        min-height: 0;
+        flex: 1;
+        flex-direction: column;
+        padding: 10px 12px;
+    }
+
+    .play-panel__heading {
+        flex-shrink: 0;
+        align-items: center;
+    }
+
+    .play-panel__heading h1 {
+        margin: 0;
+        font-size: 23px;
+    }
+
+    .play-panel__heading .eyebrow {
+        font-size: 11px;
+    }
+
+    .level-description {
+        flex-shrink: 0;
+        margin: 6px 0;
+        padding: 6px 10px;
+        font-size: 12px;
+        line-height: 1.35;
+    }
+
+    .game-board {
+        min-height: 0;
+        flex: 1;
+    }
+
+    .game-controls {
+        flex-shrink: 0;
+        margin-top: 8px;
+    }
+
+    .game-message {
+        flex-shrink: 0;
+        margin-top: 7px;
+        padding: 6px 10px;
+        font-size: 13px;
+    }
+
+    .level-intro {
+        min-height: 100%;
+        padding: 16px;
+    }
+
+    .level-intro__icon {
+        width: 56px;
+        height: 56px;
+        margin-bottom: 8px;
+        border-width: 5px;
+        font-size: 24px;
+    }
+
+    .level-intro__goal {
+        margin-top: 8px !important;
+        padding: 7px 14px;
+    }
+
+    .duel-board {
+        height: 100%;
+        padding: 8px;
+    }
+
+    .timing-board {
+        display: flex;
+        height: 100%;
+        min-height: 0;
+        flex-direction: column;
+        padding: 7px;
+    }
+
+    .timing-row {
+        min-height: 0;
+        flex: 1;
+        margin-bottom: 6px;
+        padding: 5px 10px;
+    }
+
+    .timing-row__task,
+    .timing-status {
+        font-size: 11px;
+    }
+
+    .speed-option {
+        padding: 3px 8px;
+        font-size: 12px;
+    }
+
+    .timing-road {
+        height: 56px;
+        min-height: 40px;
+        margin: 3px 0;
+    }
+
+    .timing-row__bottom .game-button {
+        padding: 5px 12px;
+    }
+
+    .timing-total {
+        flex-shrink: 0;
+        font-size: 12px;
+    }
+
+    .route-board {
+        height: 100%;
+    }
+
+    .result-panel {
+        flex-shrink: 0;
+        padding: 16px 20px;
+    }
+
+    .result-panel h1 {
+        font-size: 28px;
+    }
+
+    .result-stats {
+        margin: 12px 0;
+    }
+
+    .result-stats div {
+        padding: 8px 12px;
+    }
+
+    .rating-section {
+        display: flex;
+        flex-direction: column;
+        margin-top: 14px;
+    }
+
+    .rating-section__heading h2 {
+        margin-bottom: 8px;
+        font-size: 21px;
+    }
+
+    .rating-table th,
+    .rating-table td {
+        padding: 8px 12px;
+    }
+}
+
+@media (min-width: 651px) and (max-height: 700px) {
+    .play-panel__heading .eyebrow {
+        display: none;
+    }
+
+    .level-description {
+        margin: 4px 0;
+        padding: 4px 8px;
+    }
+
+    .timing-row {
+        display: grid;
+        grid-template-columns: 220px minmax(0, 1fr);
+        grid-template-rows: 1fr auto;
+        column-gap: 10px;
+    }
+
+    .timing-row__top {
+        grid-column: 1;
+        grid-row: 1;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 4px;
+    }
+
+    .timing-row__title,
+    .timing-row__task,
+    .timing-status,
+    .timing-total {
+        line-height: 1.2;
+    }
+
+    .speed-options {
+        flex-wrap: wrap;
+    }
+
+    .speed-options > span {
+        display: none;
+    }
+
+    .timing-road {
+        grid-column: 2;
+        grid-row: 1 / 3;
+        height: 64px;
+        min-height: 64px;
+        margin: 0;
+    }
+
+    .timing-row__bottom {
+        grid-column: 1;
+        grid-row: 2;
+        gap: 6px;
+    }
+
+    .timing-status {
+        font-size: 10px;
+    }
+
+    .speed-option {
+        padding: 2px 7px;
+        line-height: 1.2;
+    }
+
+    .timing-row__bottom .game-button {
+        padding: 2px 10px;
+        font-size: 11px;
+        line-height: 1.2;
+    }
+}
+
 .result-panel {
     padding: 30px;
     border-top: 5px solid var(--auto-green);
@@ -1078,6 +1538,23 @@ a {
 }
 
 @media (max-width: 650px) {
+    body {
+        height: auto;
+        min-height: 100vh;
+        overflow: auto;
+    }
+
+    .game-main {
+        overflow: visible;
+    }
+
+    .level-tab {
+        flex-direction: column;
+        gap: 1px;
+        padding: 6px;
+        font-size: 12px;
+    }
+
     .game-header__inner,
     .play-panel__heading {
         align-items: flex-start;

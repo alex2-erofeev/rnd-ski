@@ -1,4 +1,5 @@
-var lastResult = getLastResult();
+var saveFailed = new URLSearchParams(window.location.search).get('save') === 'error';
+var lastResult = saveFailed ? null : getLastResult();
 var resultPanel = document.getElementById('last-result');
 var emptyPanel = document.getElementById('empty-result');
 var ratingBody = document.getElementById('rating-body');
@@ -62,9 +63,30 @@ results.forEach(function (result, index) {
     ratingBody.appendChild(row);
 });
 
+var saveStatus = document.getElementById('rating-save-status');
+if (saveFailed) {
+    saveStatus.textContent = 'Браузер не разрешил сохранить результат. Разрешите локальное хранилище и завершите игру ещё раз.';
+    saveStatus.classList.add('rating-save-status--error');
+} else if (results.length) {
+    saveStatus.textContent = lastResult ? 'Последний результат сохранён. Всего игр: ' + results.length + '.' : 'Сохранено игр: ' + results.length + '.';
+}
+
 if (results.length) {
     ratingEmpty.style.display = 'none';
+} else {
+    document.getElementById('clear-rating').style.display = 'none';
 }
+
+document.getElementById('clear-rating').addEventListener('click', function () {
+    if (!window.confirm('Удалить все сохранённые результаты?')) {
+        return;
+    }
+    if (clearGameResults()) {
+        window.location.reload();
+    } else {
+        document.getElementById('rating-save-status').textContent = 'Браузер не разрешил очистить рейтинг.';
+    }
+});
 
 document.getElementById('play-again').addEventListener('click', function () {
     if (lastResult) {

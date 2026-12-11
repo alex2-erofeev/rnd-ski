@@ -14,7 +14,10 @@ startForm.addEventListener('submit', function (event) {
         return;
     }
 
-    setPlayer(name);
+    if (!setPlayer(name)) {
+        nameError.textContent = 'Браузер не разрешил сохранить имя. Разрешите локальное хранилище для этого сайта.';
+        return;
+    }
     window.location.href = 'game.html';
 });
 

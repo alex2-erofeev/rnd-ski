@@ -6,7 +6,7 @@
     <title>Автомобили — рейтинг</title>
     <link rel="stylesheet" href="css/style.css">
 </head>
-<body>
+<body class="rating-page">
     <header class="game-header">
         <div class="game-header__inner">
             <a class="game-logo" href="index.html">Автомобили<span>игровое приложение</span></a>
@@ -49,6 +49,10 @@
                 </table>
             </div>
             <p id="rating-empty" class="rating-empty">Пока нет сохранённых результатов.</p>
+            <div class="rating-actions">
+                <p id="rating-save-status" class="rating-save-status" role="status"></p>
+                <button id="clear-rating" class="clear-rating" type="button">Очистить рейтинг</button>
+            </div>
         </section>
     </main>
 
