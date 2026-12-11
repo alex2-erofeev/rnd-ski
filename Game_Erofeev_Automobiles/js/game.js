@@ -411,8 +411,8 @@
     function makeClosedPath(width, height) {
         var points = [];
         var count = 7;
-        var radiusX = randomInt(Math.round(width * 0.29), Math.round(width * 0.36));
-        var radiusY = randomInt(Math.round(height * 0.29), Math.round(height * 0.36));
+        var radiusX = Math.min(randomInt(Math.round(width * 0.29), Math.round(width * 0.36)), (width / 2 - 36) / 1.1);
+        var radiusY = Math.min(randomInt(Math.round(height * 0.29), Math.round(height * 0.36)), (height / 2 - 36) / 1.1);
         for (var i = 0; i < count; i++) {
             var angle = -Math.PI / 2 + i * Math.PI * 2 / count + (Math.random() - 0.5) * 0.12;
             var scale = 0.88 + Math.random() * 0.22;
@@ -791,22 +791,42 @@
         }
     }
 
+    function placeOnRoute(element, route, point) {
+        element.style.left = (point.x / route.width * 100) + '%';
+        element.style.top = (point.y / route.height * 100) + '%';
+    }
+
     function positionRouteCar(car, route, progress) {
         var point = pathPosition(route.path, progress);
-        car.style.left = point.x + 'px';
-        car.style.top = point.y + 'px';
+        placeOnRoute(car, route, point);
         car.style.transform = 'translate(-50%, -50%) rotate(' + (point.angle + Math.PI / 2) + 'rad)';
     }
 
     function startRouteRound() {
         board.innerHTML = '';
+        var round = makeElement('div', 'route-round');
+        var info = makeElement('div', 'route-info');
+        var clock = makeElement('strong');
+        var exactCount = makeElement('span', '', 'Точных маяков: 0 / 3');
+        var targets = makeElement('div', 'route-targets', 'Маяки:');
+        info.append(clock, exactCount, targets);
         var routeBoard = makeElement('div', 'route-board');
-        board.appendChild(routeBoard);
-        var canvas = makePathCanvas(routeBoard);
+        var surface = makeElement('div', 'route-surface');
+        routeBoard.appendChild(surface);
+        round.append(info, routeBoard);
+        board.appendChild(round);
+        var width = Math.max(320, routeBoard.clientWidth);
+        var height = Math.max(220, routeBoard.clientHeight);
+        surface.style.setProperty('--route-aspect', width / height);
+        var canvas = makePathCanvas(surface);
+        canvas.width = width;
+        canvas.height = height;
         var context = canvas.getContext('2d');
         var route = {
             board: routeBoard,
-            path: makeClosedPath(canvas.width, canvas.height),
+            width: width,
+            height: height,
+            path: makeClosedPath(width, height),
             progress: 0,
             guideProgress: 0,
             dragging: false,
@@ -821,21 +841,15 @@
 
         route.playerCar = makeCar('red', 'route-car');
         route.guideCar = makeCar('green', 'route-guide');
-        routeBoard.appendChild(route.guideCar);
-        routeBoard.appendChild(route.playerCar);
-        route.info = makeElement('div', 'route-info');
-        routeBoard.appendChild(route.info);
-        routeBoard.appendChild(makeElement('div', 'route-help', 'Зажмите красную машину и ведите её по дороге'));
+        surface.append(route.guideCar, route.playerCar);
 
         for (var i = 0; i < 3; i++) {
             var position = (i + 0.25 + Math.random() * 0.5) / 3;
             var target = route.finalTime * position;
             var beaconElement = makeElement('div', 'route-beacon', i + 1);
-            var point = pathPosition(route.path, position);
-            beaconElement.style.left = point.x + 'px';
-            beaconElement.style.top = point.y + 'px';
-            beaconElement.appendChild(makeElement('small', '', target.toFixed(1) + ' c'));
-            routeBoard.appendChild(beaconElement);
+            placeOnRoute(beaconElement, route, pathPosition(route.path, position));
+            targets.appendChild(makeElement('span', '', (i + 1) + ' — ' + target.toFixed(1) + ' с'));
+            surface.appendChild(beaconElement);
             route.beacons.push({ position: position, target: target, passed: false, element: beaconElement });
         }
 
@@ -863,12 +877,12 @@
             if (!route.dragging || !state.activeRound) {
                 return;
             }
-            var rect = routeBoard.getBoundingClientRect();
-            var x = event.clientX - rect.left;
-            var y = event.clientY - rect.top;
+            var rect = surface.getBoundingClientRect();
+            var x = (event.clientX - rect.left) * route.width / rect.width;
+            var y = (event.clientY - rect.top) * route.height / rect.height;
             var nearest = nearestPathPosition(route.path, x, y);
             if (nearest.distance > 70) {
-                crashRoute(route, x, y);
+                crashRoute(route, { x: x, y: y });
                 return;
             }
             if (nearest.distance > 32) {
@@ -902,7 +916,7 @@
             positionRouteCar(route.playerCar, route, route.progress);
         });
 
-        function crashRoute(currentRoute, x, y) {
+        function crashRoute(currentRoute, point) {
             if (!state.activeRound || state.route !== currentRoute) {
                 return;
             }
@@ -910,8 +924,7 @@
             currentRoute.dragging = false;
             cancelAnimationFrame(state.animation);
             changeScore(-30);
-            currentRoute.playerCar.style.left = x + 'px';
-            currentRoute.playerCar.style.top = y + 'px';
+            placeOnRoute(currentRoute.playerCar, currentRoute, point);
             currentRoute.playerCar.classList.add('route-car--crash');
             currentRoute.board.classList.add('route-board--offroad');
             setMessage('Авария! Машина слишком далеко ушла от трассы. Штраф 30 очков.', 'error');
@@ -927,6 +940,7 @@
             var error = Math.abs(state.roundElapsed - beacon.target);
             if (error <= 1.25) {
                 route.exact++;
+                exactCount.textContent = 'Точных маяков: ' + route.exact + ' / 3';
                 state.levelStats.beacons++;
                 changeScore(50 * multiplier());
                 beacon.element.classList.add('route-beacon--good');
@@ -947,9 +961,7 @@
             state.roundElapsed += delta;
             route.guideProgress = Math.min(1, state.roundElapsed / route.finalTime);
             positionRouteCar(route.guideCar, route, route.guideProgress);
-            route.info.innerHTML = '';
-            route.info.appendChild(makeElement('strong', '', 'Время: ' + state.roundElapsed.toFixed(1) + ' / ' + route.finalTime.toFixed(1) + ' c'));
-            route.info.appendChild(makeElement('span', '', 'Точных маяков в заезде: ' + route.exact + ' / 3'));
+            clock.textContent = 'Время: ' + state.roundElapsed.toFixed(1) + ' / ' + route.finalTime.toFixed(1) + ' с';
             if (route.progress >= 1) {
                 route.playerCar.classList.add('car--finish');
                 state.levelStats.finishes++;
