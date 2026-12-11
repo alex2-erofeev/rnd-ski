@@ -408,15 +408,6 @@
         ]]);
     }
 
-    function makeHorizontalPath(width, height) {
-        var length = width - 66;
-        return {
-            points: [{ x: 28, y: height / 2 }, { x: width - 38, y: height / 2 }],
-            lengths: [0, length],
-            totalLength: length
-        };
-    }
-
     function makeClosedPath(width, height) {
         var points = [];
         var count = 7;
@@ -675,12 +666,10 @@
         row.appendChild(top);
 
         var road = makeElement('div', 'timing-road');
+        road.appendChild(makeElement('div', 'timing-road__line'));
+        road.appendChild(makeElement('div', 'timing-finish'));
         row.appendChild(road);
         board.appendChild(row);
-        var canvas = makePathCanvas(road);
-        var context = canvas.getContext('2d');
-        car.canvas = canvas;
-        car.context = context;
         var carElement = makeCar(index === 0 ? 'red' : 'blue', 'timing-car');
         road.appendChild(carElement);
 
@@ -703,10 +692,8 @@
     }
 
     function renderTimingCar(car) {
-        var point = pathPosition(car.path, car.progress);
-        car.element.style.left = (point.x - 28) + 'px';
-        car.element.style.top = (point.y - 16) + 'px';
-        car.element.style.transform = 'rotate(' + point.angle + 'rad)';
+        car.element.style.left = ((car.road.clientWidth - 66) * car.progress) + 'px';
+        car.element.style.top = '16px';
     }
 
     function stopTimingCar(car, automatic) {
@@ -742,14 +729,7 @@
         board = timingBoard;
         var cars = [createTimingCar(0), createTimingCar(1)];
         board = mainBoard;
-        cars.forEach(function (car) {
-            car.canvas.width = car.road.clientWidth;
-            car.canvas.height = car.road.clientHeight;
-            car.path = makeHorizontalPath(car.canvas.width, car.canvas.height);
-            drawBezierRoad(car.context, car.path, 50);
-            drawPathFinish(car.context, car.path, 50);
-            renderTimingCar(car);
-        });
+        cars.forEach(renderTimingCar);
         var total = makeElement('div', 'timing-total', 'Рассчитайте скорость: длина ÷ время. Затем нажмите «Поехали».');
         timingBoard.appendChild(total);
         setMessage('Заезд ' + state.round + ': сначала выберите скорость обеих машин.', 'info');

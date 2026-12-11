@@ -698,6 +698,7 @@ a {
 
 .timing-row {
     display: flex;
+    flex: none;
     flex-direction: column;
     margin-bottom: 12px;
     padding: 12px 14px;
@@ -752,9 +753,9 @@ a {
 
 .timing-road {
     position: relative;
-    height: 82px;
-    min-height: 56px;
-    flex: 1;
+    height: 64px;
+    min-height: 64px;
+    flex: 0 0 64px;
     margin: 6px 0 4px;
     overflow: hidden;
     border-radius: 5px;
@@ -763,14 +764,15 @@ a {
 
 .timing-road__line {
     position: absolute;
-    top: 26px;
+    top: 50%;
     right: 20px;
     left: 20px;
     height: 48px;
     border-top: 3px solid #edf1ec;
     border-bottom: 3px solid #edf1ec;
+    border-radius: 24px;
     background: #596168;
-    transform-origin: center;
+    transform: translateY(-50%);
 }
 
 .timing-road__line::after {
@@ -816,7 +818,8 @@ a {
 
 .timing-finish {
     position: absolute;
-    top: 17px;
+    top: 12px;
+    right: 31px;
     bottom: 12px;
     z-index: 3;
     width: 13px;
@@ -1283,7 +1286,7 @@ a {
 
     .timing-row {
         min-height: 0;
-        flex: 1;
+        flex: none;
         margin-bottom: 6px;
         padding: 5px 10px;
     }
@@ -1299,8 +1302,9 @@ a {
     }
 
     .timing-road {
-        height: 56px;
-        min-height: 40px;
+        height: 64px;
+        min-height: 64px;
+        flex-basis: 64px;
         margin: 3px 0;
     }
 
